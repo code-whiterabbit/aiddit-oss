@@ -1,0 +1,19 @@
+name: Package tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: node --test packages/install-guard/test/*.js packages/x402-guard/test/*.js
+      - run: npx -y bun@1.5.0 test
+        working-directory: packages/bun-security-scanner
+      - run: for dir in packages/*; do (cd "$dir" && npm pack --dry-run) || exit 1; done

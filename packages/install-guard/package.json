@@ -1,0 +1,51 @@
+{
+  "name": "@aiddit/install-guard",
+  "version": "0.4.1",
+  "description": "Block malicious npm and PyPI packages before Claude Code, Codex or Cursor installs them.",
+  "type": "module",
+  "bin": {
+    "aiddit-install-check": "cli.js"
+  },
+  "exports": "./guard.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "setup.js",
+    "opencode.js",
+    "pi.js",
+    "cli.js",
+    "guard.js",
+    "semver.cjs",
+    "SEMVER-LICENSE.txt",
+    "README.ko.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "supply-chain-security",
+    "malware",
+    "ai-agent",
+    "claude-code",
+    "codex",
+    "cursor",
+    "npm",
+    "pypi",
+    "gemini-cli",
+    "opencode",
+    "pi"
+  ],
+  "author": "AIddit <release@aiddit.pro>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/code-whiterabbit/aiddit-oss.git",
+    "directory": "packages/install-guard"
+  },
+  "homepage": "https://aiddit.pro/install-guard"
+}

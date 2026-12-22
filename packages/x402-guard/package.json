@@ -1,0 +1,44 @@
+{
+  "name": "@aiddit/x402-guard",
+  "version": "0.2.1",
+  "description": "Check x402 payees for sanctions and phishing before AI agents sign payments.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "keywords": [
+    "x402",
+    "x402-guard",
+    "ai-agent",
+    "payments",
+    "phishing",
+    "sanctions",
+    "agentic-commerce"
+  ],
+  "homepage": "https://aiddit.pro/",
+  "license": "MIT",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "author": "AIddit <release@aiddit.pro>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/code-whiterabbit/aiddit-oss.git",
+    "directory": "packages/x402-guard"
+  }
+}

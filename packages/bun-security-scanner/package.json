@@ -1,0 +1,37 @@
+{
+  "name": "@aiddit/bun-security-scanner",
+  "version": "0.1.1",
+  "description": "Block malicious npm packages and transitive dependencies during Bun installs.",
+  "type": "module",
+  "license": "MIT",
+  "author": "AIddit <release@aiddit.pro>",
+  "homepage": "https://aiddit.pro/integrate",
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "bun",
+    "security-scanner",
+    "malware",
+    "npm",
+    "supply-chain-security",
+    "dependencies"
+  ],
+  "scripts": {
+    "test": "bun test"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/code-whiterabbit/aiddit-oss.git",
+    "directory": "packages/bun-security-scanner"
+  }
+}
