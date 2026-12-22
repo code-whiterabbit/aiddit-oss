@@ -1,55 +1,39 @@
-# Check a package without a global install
+# Stop your coding agent from installing known malware
 
 ```sh
-npx -y @aiddit/install-guard@0.4.1 -- npm i lodash@4.17.21
+npx -y @aiddit/install-guard@0.5.0 setup claude-code
 ```
+
+It shows the exact settings change and asks before writing. After a restart, Claude Code checks each npm or PyPI package it is about to install against live OSV malware records and AIddit. A version with a malware record is denied and the agent sees why.
 
 ```text
-lodash@4.17.21 proceed
 postmark-mcp@1.0.16 hold malicious_package
-exit codes    proceed 0    hold 2    verify 3
+https://aiddit.pro/c/npm:postmark-mcp@1.0.16
 ```
 
-Node 18+ runs only the checker. It never installs the target. For payments, see [x402 Guard](https://www.npmjs.com/package/@aiddit/x402-guard).
+Use `codex`, `cursor`, `gemini`, `opencode` or `pi` in place of `claude-code`. Codex also needs you to trust the hook in `/hooks`. Undo with the same command plus `--remove`. Free, no account, MIT.
+
+## Try it without changing any settings
 
 ```sh
-npx -y @aiddit/install-guard@0.4.1 -- npm i postmark-mcp@1.0.16
+npx -y @aiddit/install-guard@0.5.0 -- npm i postmark-mcp@1.0.16
 ```
 
-## Optional global install and hooks
+Node 18+ runs only the checker. It never installs the target. Exit codes are proceed 0, hold 2, verify 3. For payments, see [x402 Guard](https://www.npmjs.com/package/@aiddit/x402-guard).
 
-```sh
-npm install -g @aiddit/install-guard@0.4.1
-aiddit-install-check -- pip install 'requests==2.32.3'
-```
+## What setup writes
 
-## Agent setup
+- A copy of the checker in `~/.aiddit`, and a hook entry in your agent's settings. Other settings are kept. An entry from an older version is replaced.
+- A random install ID in `~/.aiddit/install-id`. It is sent with automatic checks so we can count active installs, and stored only as a keyed hash. Add `--no-id` to leave it out.
 
-Run `aiddit-install-check setup codex --print` to preview. Replace codex with claude-code, cursor, gemini, opencode or pi. Without a flag the CLI asks y/N and prints the apply command on confirmation. Only --yes writes. Review settings before applying. Restart the agent and trust the hook in Codex /hooks. Avoid installing two copies. JSON hooks use the installed CLI on PATH. Pi and OpenCode load a local copy.
+`--print` previews without writing. `--yes` skips the question.
 
-The CLI sends source npm by default and hooks identify their agent. AIDDIT_PROBE=1 marks checks and bypasses cached reads and writes.
-
-## Claude Code
-
-Add this to .claude/settings.json with the executable on PATH. The Bash PreToolUse hook reads tool_input.command from stdin. It exits 0 with JSON. On proceed it leaves normal permissions intact. On verify it asks for approval. On hold it denies the command and shows the reason.
-
-```json
-{
-  "hooks": {
-    "PreToolUse": [{
-      "matcher": "Bash",
-      "hooks": [{"type": "command", "command": "aiddit-install-check --claude"}]
-    }]
-  }
-}
-```
-
-Hook reference https://code.claude.com/docs/en/hooks
+On proceed the hook leaves your normal permissions intact. On verify it asks for approval. On hold it denies the command and shows the reason. Hook reference https://code.claude.com/docs/en/hooks
 
 ## AGENTS.md for Codex and Cursor
 
 ```text
-Before a public package install, run aiddit-install-check -- followed by
+Before a public package install, run npx -y @aiddit/install-guard@0.5.0 -- followed by
 the original package manager and arguments. Never include private packages.
 On 0 inspect warnings and follow normal permissions. On 2 stop and report
 the reason. On 3 pause and ask the user to verify before installing.
@@ -67,13 +51,14 @@ Exact pins go directly to AIddit. npm resolves tags and the highest version matc
 
 | Destination | Sent | Excluded |
 |---|---|---|
+| [OSV](https://osv.dev) | Ecosystem, name, exact version | Everything else. AIDDIT_OSV=off turns it off |
 | Public npm or PyPI | Unpinned package name | Command, path, working directory, environment |
 | AIddit v2/check | Ecosystem, name, exact version, install action, package role, auto mode, client aiddit-install-guard and optional random UUID | Command, paths, shell variables, credentials, source files |
 
-Use only with public packages. Registry configuration is ignored. Set AIDDIT_INSTALL_ID to a random UUID v4 to opt in. AIddit stores targets and installation IDs as HMACs. Receipt access expires after 90 days. See [Privacy](https://aiddit.pro/privacy).
+Use only with public packages. Registry configuration is ignored. Agent setup adds a random install ID unless you pass --no-id. One-off checks send none unless you set AIDDIT_INSTALL_ID. AIddit stores targets and installation IDs as HMACs. Receipt access expires after 90 days. See [Privacy](https://aiddit.pro/privacy).
 
 Up to five targets per request. Decisions are cached for 24 hours in ~/.aiddit/install-cache under hashed keys. Registry metadata may be refreshed before a cache hit. Each request times out after three seconds. Errors warn and pass by default. Set AIDDIT_FAIL=closed to block on errors. Unsupported syntax is still unchecked. Includes node-semver 6.3.1 under the ISC license in SEMVER-LICENSE.txt.
 
 ## Public links
 
-Install the `@aiddit/install-guard` with Node 18 or newer. Preview with `aiddit-install-check setup codex --print`. Use the same environment and replace --print with --yes to apply. Supported URL tools send only public DNS names. A hold blocks, verify warns, and errors pass after a three-second timeout. Results are cached for 24 hours. Set AIDDIT_LINKS=off to disable. Codex hosted WebSearch is outside local hooks. Pi requires a URL tool extension.
+Supported URL tools send only public DNS names. A hold blocks, verify warns, and errors pass after a three-second timeout. Results are cached for 24 hours. Set AIDDIT_LINKS=off to disable. Codex hosted WebSearch is outside local hooks. Pi requires a URL tool extension.

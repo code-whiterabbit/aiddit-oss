@@ -104,15 +104,23 @@ function packageLink(t) {
   const value=encodeURIComponent(t.value??t.name).replaceAll('%40','@').replaceAll('%3D','=')
   return lookup+t.kind+':'+value
 }
+async function malware({kind,value},fetcher) {
+  const [,name,version]=/^(.+?)(?:==|@)([^@=]+)$/.exec(value)
+  const {vulns=[]}=await request(fetcher,'https://api.osv.dev/v1/query',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({version,package:{name,ecosystem:kind==='npm'?'npm':'PyPI'}})})
+  return vulns.map(v=>v.id).find(id=>/^MAL-[\w-]+$/.test(id))
+}
 const ranks={proceed:0,verify:1,hold:2}
 export async function check(command,{fetcher=fetch,dir=join(homedir(),'.aiddit','install-cache'),
-  closed=process.env.AIDDIT_FAIL==='closed',installId=process.env.AIDDIT_INSTALL_ID,probe=false,clientVersion,client='aiddit-install-guard',source=process.env.AIDDIT_SOURCE||'npm'}={}) {
+  closed=process.env.AIDDIT_FAIL==='closed',installId=process.env.AIDDIT_INSTALL_ID,probe=false,clientVersion,client='aiddit-install-guard',source=process.env.AIDDIT_SOURCE||'npm',
+  osv=process.env.AIDDIT_OSV!=='off'&&fetcher===fetch}={}) {
   probe ||= process.env.AIDDIT_PROBE==='1'
   const {packages,skipped}=parse(command)
   let decision='proceed'
   const notes=skipped.length?['Unchecked / 확인 안 함: '+skipped.length+' ('+[...new Set(skipped)].join(', ')+')']:[]
-  const links=new Set()
+  const links=new Set(),held=new Set(),live=[]
   function add(level,text,...targets) {
+    if(level==='hold')for(const t of targets)held.add(t.value)
     if(level==='hold'||level==='verify')for(const t of targets)links.add(packageLink(t))
     if (ranks[level]>ranks[decision]) decision=level
     notes.push(text)
@@ -127,6 +135,8 @@ export async function check(command,{fetcher=fetch,dir=join(homedir(),'.aiddit',
       if (t&&p.kind==='pypi'&&p.range&&!['=='+t.value.split('==')[1],'@'+t.value.split('==')[1]].includes(p.range))
         add('verify',p.name+' verify: PyPI latest may differ from the constrained install',t)
       if (!t) return add('verify',p.name+' verify: registry name or version missing',p)
+      // A second, live source. New malware records reach OSV before our daily copy.
+      if (osv) live.push(malware(t,fetcher).then(id=>({t,id}),()=>({})))
       if (!probe) try {
         const c=JSON.parse(await readFile(path(t),'utf8'))
         if (!probe && c.until>Date.now() && c.until<=Date.now()+86400000 && Object.hasOwn(ranks,c.level))
@@ -166,6 +176,10 @@ export async function check(command,{fetcher=fetch,dir=join(homedir(),'.aiddit',
         } catch {notes.push('Cache unavailable')}
       }
     } catch {failure(...targets)}
+  }
+  for(const {t,id} of await Promise.all(live)) if(id){
+    if(!held.has(t.value))add('hold',t.value+' hold malicious_package')
+    links.add('https://osv.dev/vulnerability/'+id)
   }
   return {decision,message:[...notes,...links].join('\n')}
 }

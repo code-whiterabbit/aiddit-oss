@@ -153,3 +153,20 @@ test('four CLI hooks and OpenCode/Pi pass only the installed target',async t=>{
   ;(await import('../pi.js')).default({on:register})
   assert.equal((await handler({toolName:'bash',input:{command}},{})).block,true)
 })
+
+test('a live OSV malware record holds even when AIddit has none, and OSV errors change nothing',async t=>{
+  const dir=await temp(t), asked=[]
+  const fetcher=async(url,opts)=>{
+    if(!url.includes('osv.dev'))return response({decision:'proceed',reasons:[]})
+    const q=JSON.parse(opts.body);asked.push([q.package.name,q.version])
+    if(q.package.name==='down')throw Error('offline')
+    return response(q.package.name==='@s/bad'?{vulns:[{id:'GHSA-x'},{id:'MAL-2026-1'}]}:{vulns:[{id:'GHSA-x'}]})
+  }
+  for(let i=0;i<2;i++){
+    const r=await check('npm i @s/bad@1.0.0 ok@2.0.0',{dir,fetcher,osv:true})
+    assert.equal(r.decision,'hold')
+    assert.match(r.message,/@s\/bad@1\.0\.0 hold malicious_package[\s\S]*vulnerability\/MAL-2026-1/)
+  }
+  assert.deepEqual(asked.slice(0,2),[['@s/bad','1.0.0'],['ok','2.0.0']])
+  assert.equal((await check('npm i down@1.0.0',{dir,fetcher,osv:true})).decision,'proceed')
+})

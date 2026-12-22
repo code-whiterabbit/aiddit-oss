@@ -1,6 +1,6 @@
 {
   "name": "@aiddit/install-guard",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Block malicious npm and PyPI packages before Claude Code, Codex or Cursor installs them.",
   "type": "module",
   "bin": {

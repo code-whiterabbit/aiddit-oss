@@ -1,16 +1,28 @@
 # AIddit guards
 
-Check public packages before an agent installs them. This command runs the checker only and leaves the target uninstalled.
+Coding agents install packages on their own. This hook stops Claude Code, Codex, Cursor, Gemini CLI, OpenCode and Pi from installing an npm or PyPI version that has a malware record.
 
 ```sh
-npx -y @aiddit/install-guard@0.4.1 -- npm i lodash@4.17.21
+npx -y @aiddit/install-guard@0.5.0 setup claude-code
 ```
 
-[Try a lookup with no Node installation](https://aiddit.pro/c/npm:lodash@4.17.21?src=npm). Stop on **hold** (exit 2), review **verify** (3), and keep existing permission checks on **proceed** (0).
+It previews the settings change and asks before writing. Add `--remove` to undo. To try it without changing anything, run a check on a real malware record. The package is never installed.
+
+```sh
+npx -y @aiddit/install-guard@0.5.0 -- npm i postmark-mcp@1.0.16
+```
+
+```text
+postmark-mcp@1.0.16 hold malicious_package
+https://aiddit.pro/c/npm:postmark-mcp@1.0.16
+https://osv.dev/vulnerability/MAL-2025-47604
+```
+
+It looks up live OSV malware records and AIddit. It does not analyze code, so malware nobody has reported yet gets through, and it does not look at transitive dependencies. Stop on **hold** (exit 2), review **verify** (3), and keep existing permission checks on **proceed** (0).
 
 | Package | What it can stop | Data sent |
 |---|---|---|
-| [Install Guard](packages/install-guard) | Known malicious npm and PyPI releases in supported commands | Public name to the registry for resolution, exact package versions or public link hostnames to AIddit, client and optional installation ID |
+| [Install Guard](packages/install-guard) | Known malicious npm and PyPI releases in supported commands | Public name to the registry for resolution, exact package versions to OSV and AIddit, public link hostnames to AIddit, client and a random installation ID unless `--no-id` |
 | [Bun scanner](packages/bun-security-scanner) | Flagged dependencies, including transitive releases supplied by Bun | Public npm names and versions, scanner identifier |
 | [x402 Guard](packages/x402-guard) | Signing for flagged recipients or phishing hosts | Payee, hostname, payment terms, client and random ID. Outcome reporting includes receipt ID and transaction digest by default |
 
