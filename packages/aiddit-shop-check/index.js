@@ -1,8 +1,7 @@
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
-import { createShopCheck, installAge, tools } from "./check.js";
+import { createShopCheck, installAge, memory, tools } from "./check.js";
 import { createOrders } from "./orders.js";
 
-const memory = globalThis[Symbol.for("aiddit-shop-check")] ??= { shops: {}, orders: {} };
 const service = "https://aiddit-shop.prompt-battle.workers.dev/v1/";
 export default definePluginEntry({
   id: "aiddit-shop-check",

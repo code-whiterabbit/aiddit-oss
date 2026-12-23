@@ -77,6 +77,8 @@ export function shopLinks(text, about = "", max = 5) {
   return [...hosts];
 }
 
+// One memory for every copy of the plugin that OpenClaw starts. It lives in this file, which is loaded once.
+export const memory = { shops: {}, orders: {} };
 export function createShopCheck({ fetcher = fetch, service = "https://aiddit-shop.prompt-battle.workers.dev/v1/", log = () => {}, now = Date.now, wait = 4000, age = async () => "", language = "auto", record = false, orders, memory = {} } = {}) {
   // OpenClaw 2026.6 starts a plugin twice and gives each copy some of the events, so both copies share one memory.
   const maps = Object.fromEntries(["seen", "asking", "held", "told", "sent", "pages", "trails", "heard", "calls"].map(name => [name, new Map()]));
