@@ -1,0 +1,7 @@
+{
+  "id": "korean-shop-check",
+  "name": "Korean Shop Check",
+  "description": "Checks a Korean shop's address against its public seller filing before the agent opens it. 쇼핑몰을 열기 전에 신고된 주소가 맞는지 확인합니다.",
+  "activation": { "onStartup": true },
+  "configSchema": { "type": "object", "additionalProperties": false, "properties": {} }
+}
