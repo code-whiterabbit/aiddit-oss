@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createShopCheck, shopLinks } from "../check.js";
@@ -149,6 +150,9 @@ test("OpenClaw 2026.6 hands over results without the chat, and a paused page as 
   await call("c3", "https://deal.kr/order/orderform.html"); await s.result({ ...page("https://deal.kr/order/orderform.html", pay), toolCallId: "c3" }, { runtime: "openclaw" });
   await s.result({ ...page("https://deal.kr/order/order_result.html", done), toolCallId: "c3" }, { runtime: "openclaw" });
   assert.deepEqual(s.stages(), ["opened paused", "opened continued", "checkout", "ordered"]); assert.equal(s.ordered[0].session, "chat");
+});
+test("nothing outside the plugin is changed, or OpenClaw warns about it while installing", () => {
+  for (const f of ["index.js", "check.js", "party.js", "steps.js", "orders.js"]) assert.doesNotMatch(readFileSync(new URL("../" + f, import.meta.url), "utf8"), /globalThis|\bprocess\.|\bglobal\./, f);
 });
 test("two copies of the plugin act as one", async () => {
   const kept = memory(), flags = memory(), shared = { shops: {}, orders: {} }, events = [];
