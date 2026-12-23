@@ -39,6 +39,16 @@
         "type": "boolean",
         "default": true,
         "description": "Tell the service once a day how long the plugin has been installed (new, week1, week2, later). No identifier is sent"
+      },
+      "record": {
+        "type": "boolean",
+        "default": true,
+        "description": "Let the service store the shop address, how far the agent went (found, recommended, opened, payment page, ordered) and the check result, without saying who asked. false stops this and the questions about orders"
+      },
+      "ask": {
+        "type": "boolean",
+        "default": true,
+        "description": "Ask once in the chat, 7 days after an order (14 for a booking), whether it arrived. The answer is stored without a name"
       }
     }
   }
