@@ -1,5 +1,7 @@
 # AIddit guards
 
+**Shop Check for OpenClaw** looks at online shops by itself while your agent searches, recommends and opens them: `openclaw plugins install clawhub:@code-whiterabbit/aiddit-shop-check` ([guide](packages/aiddit-shop-check), [한국어](packages/aiddit-shop-check#한국어))
+
 Coding agents install packages on their own. This hook stops Claude Code, Codex, Cursor, Gemini CLI, OpenCode and Pi from installing an npm or PyPI version that has a malware record.
 
 ```sh
@@ -25,6 +27,7 @@ It looks up live OSV malware records and AIddit. It does not analyze code, so ma
 | [Install Guard](packages/install-guard) | Known malicious npm and PyPI releases in supported commands | Public name to the registry for resolution, exact package versions to OSV and AIddit, public link hostnames to AIddit, client and a random installation ID unless `--no-id` |
 | [Bun scanner](packages/bun-security-scanner) | Flagged dependencies, including transitive releases supplied by Bun | Public npm names and versions, scanner identifier |
 | [x402 Guard](packages/x402-guard) | Signing for flagged recipients or phishing hosts | Payee, hostname, payment terms, client and random ID. Outcome reporting includes receipt ID and transaction digest by default |
+| [Shop Check](packages/aiddit-shop-check) | Online shops that stand out in public records (scam report lists, very new addresses, Korean seller filings). OpenClaw notes them while searching and answering, and pauses once before opening one | Shop hostname, step name, and once a day how long it has been installed (no identifier) |
 
 Use only with public targets. Services see the connecting IP. No list is complete. The CLI skips complex shell expansions and does not inspect lockfiles. Network failures can pass through by default. Review each package's privacy and failure settings before enabling automatic checks.
 
