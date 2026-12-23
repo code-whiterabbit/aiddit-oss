@@ -1,15 +1,45 @@
 {
   "id": "korean-shop-check",
   "name": "Korean Shop Check",
-  "description": "Checks Korean shops against their public seller filing whenever the agent finds, recommends or opens one. 쇼핑몰을 찾고, 추천하고, 열 때마다 신고된 주소가 맞는지 확인합니다.",
-  "activation": { "onStartup": true },
-  "contracts": { "agentToolResultMiddleware": ["openclaw", "codex"] },
+  "description": "The earlier name of Shop Check. It checks online shops by itself whenever the agent finds, recommends or opens one. New installs should use aiddit-shop-check. 새로 설치한다면 aiddit-shop-check를 쓰세요.",
+  "activation": {
+    "onStartup": true
+  },
+  "contracts": {
+    "agentToolResultMiddleware": [
+      "openclaw",
+      "codex"
+    ]
+  },
   "configSchema": {
     "type": "object",
     "additionalProperties": false,
     "properties": {
-      "search": { "type": "boolean", "default": true, "description": "Check shops found in search results and fetched pages" },
-      "reply": { "type": "boolean", "default": true, "description": "Check shop links in the agent's answer" }
+      "search": {
+        "type": "boolean",
+        "default": true,
+        "description": "Check shops found in search results and fetched pages"
+      },
+      "reply": {
+        "type": "boolean",
+        "default": true,
+        "description": "Check shop links in the agent's answer"
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "en",
+          "ko"
+        ],
+        "default": "auto",
+        "description": "Language of the notes. auto follows the conversation"
+      },
+      "count": {
+        "type": "boolean",
+        "default": true,
+        "description": "Tell the service once a day how long the plugin has been installed (new, week1, week2, later). No identifier is sent"
+      }
     }
   }
 }

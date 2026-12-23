@@ -1,17 +1,38 @@
 {
   "name": "@code-whiterabbit/korean-shop-check",
-  "version": "0.2.0",
-  "description": "OpenClaw plugin: checks Korean shops against their public seller filing whenever the agent finds, recommends or opens one",
+  "version": "0.3.1",
+  "description": "OpenClaw plugin: the earlier name of Shop Check. It checks online shops by itself whenever the agent finds, recommends or opens one. New installs should use aiddit-shop-check.",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://aiddit-shop.prompt-battle.workers.dev/api",
-  "files": ["index.js", "check.js", "openclaw.plugin.json", "README.md"],
+  "homepage": "https://aiddit-shop.prompt-battle.workers.dev/api/en",
+  "files": [
+    "index.js",
+    "check.js",
+    "openclaw.plugin.json",
+    "README.md"
+  ],
   "openclaw": {
-    "extensions": ["./index.js"],
-    "compat": { "pluginApi": ">=2026.3.24", "minGatewayVersion": "2026.3.24" },
-    "build": { "openclawVersion": "2026.12.18", "pluginSdkVersion": "2026.12.18" }
+    "extensions": [
+      "./index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.6.8",
+      "minGatewayVersion": "2026.6.8"
+    },
+    "build": {
+      "openclawVersion": "2026.12.18",
+      "pluginSdkVersion": "2026.12.18"
+    }
   },
-  "scripts": { "test": "node --test test/*.test.js" },
-  "peerDependencies": { "openclaw": ">=2026.3.24" },
-  "peerDependenciesMeta": { "openclaw": { "optional": true } }
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.6.8"
+  },
+  "peerDependenciesMeta": {
+    "openclaw": {
+      "optional": true
+    }
+  }
 }
