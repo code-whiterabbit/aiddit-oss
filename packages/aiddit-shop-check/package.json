@@ -1,0 +1,38 @@
+{
+  "name": "@code-whiterabbit/aiddit-shop-check",
+  "version": "0.3.0",
+  "description": "OpenClaw plugin: checks online shops by itself whenever the agent finds, recommends or opens one: scam report lists, how new the address is, and the public seller filing for Korean shops.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://aiddit-shop.prompt-battle.workers.dev/api",
+  "files": [
+    "index.js",
+    "check.js",
+    "openclaw.plugin.json",
+    "README.md"
+  ],
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.3.24",
+      "minGatewayVersion": "2026.3.24"
+    },
+    "build": {
+      "openclawVersion": "2026.12.18",
+      "pluginSdkVersion": "2026.12.18"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.3.24"
+  },
+  "peerDependenciesMeta": {
+    "openclaw": {
+      "optional": true
+    }
+  }
+}
