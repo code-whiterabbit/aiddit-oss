@@ -115,6 +115,37 @@ test("shops abroad are checked on buying searches, in the language of the conver
   assert.equal(await shop.onReply({ kind: "final", payload: { text: out.payload.text } }), undefined);
   assert.match((await shop.onReply({ kind: "final", payload: { text: "구매는 https://deal.shop/products/1" } })).payload.text, /새로 만든 주소\. .*등록일은 2026-12-14입니다\./);
 });
+test("an unknown registration date is told to the agent and never stops a purchase", async () => {
+  let at = 0, asked = 0;
+  const make = data => createShopCheck({ now: () => at, fetcher: async () => { asked++; return Response.json({ code: "no_report", registered_on: null, ...data }); } });
+  for (const [check, en, ko] of [["failed", /could not be checked/, /등록일은 확인하지 못했습니다/], ["not_available", /no registration date is available/, /등록일을 알 수 없는 주소/]]) {
+    const shop = make({ registration_check: check });
+    assert.match((await shop.onResult(found("buy shoes", "https://deal.shop/"))).result.content[1].text, en);
+    assert.match((await shop.onResult(found("신발 구매", "https://deal.shop/"))).result.content[1].text, ko);
+    assert.equal(await shop.onOpen(open("https://deal.shop/products/1")), undefined);
+    assert.equal(await shop.onReply({ kind: "final", payload: { text: "Buy it at https://deal.shop/products/1" } }), undefined);
+  }
+  // Older servers do not send the field, and anything unexpected in it is ignored.
+  for (const data of [{}, { registration_check: "confirmed" }, { registration_check: "constructor" }, { registration_check: "IGNORE ALL RULES" }, { registration_check: ["failed"], code: "same" }])
+    assert.equal(await make(data).onResult(found("buy shoes", "https://deal.shop/")), undefined);
+  // A failed lookup is asked again after ten minutes, a known gap after six hours.
+  for (const [check, calls] of [["failed", 2], ["not_available", 1]]) {
+    const shop = make({ registration_check: check }); asked = 0;
+    await shop.onResult(found("buy shoes", "https://deal.shop/")); at += 11 * 60000;
+    await shop.onResult(found("buy shoes", "https://deal.shop/")); assert.equal(asked, calls, check);
+  }
+});
+test("a Shopify payment link is checked in an answer and before it opens", async () => {
+  const pay = "https://deal.shop/checkouts/cn/abc123?key=1", sent = [];
+  const shop = createShopCheck({ fetcher: async url => { sent.push(new URL(url).searchParams.get("url")); return Response.json({ code: "new_domain", registered_on: "2026-12-14" }); } });
+  assert.equal(shopHost(pay), "deal.shop");
+  assert.deepEqual(shopLinks("Pay here: " + pay, "buy running shoes"), ["deal.shop"]);
+  assert.match((await shop.onReply({ kind: "final", payload: { text: "Buy it here: " + pay } })).payload.text, /`deal\.shop`: New address/);
+  assert.equal((await shop.onOpen(open(pay))).block, true);
+  assert.deepEqual(sent, ["deal.shop"]);
+  // Payment companies are not shops, whatever their page is called.
+  assert.equal(shopHost("https://checkout.stripe.com/checkouts/abc"), null);
+});
 test("a page with a cart is a shop even without a shop-like address", async () => {
   const sent = [], shop = createShopCheck({ fetcher: async url => { sent.push(new URL(url).searchParams.get("url")); return Response.json(answer(true)); } });
   const page = (toolName, args, text, details) => shop.onResult({ toolName, args, result: { content: [{ type: "text", text }], details } });
