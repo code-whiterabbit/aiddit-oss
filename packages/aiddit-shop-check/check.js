@@ -3,7 +3,7 @@
 import { filed, market, sellerNumber, store, storeUrl } from "./party.js";
 import { amountBand, isBooking, payHost, step } from "./steps.js";
 const markets = /(^|\.)(naver|coupang|gmarket|11st|auction|ssg|lotteon|kakao|daum|tistory|amazon|ebay|aliexpress|temu|google|youtube|agoda|airbnb|booking|yanolja|goodchoice|interpark|danawa|enuri|walmart|target|bestbuy|costco|etsy|shopify|apple|expedia|hotels|trip|reddit|wikipedia|facebook|instagram|paypal|stripe)\.(com|org|net|kr|jp|de|fr|es|it|nl|ca|in|co\.kr|co\.jp|co\.uk|com\.au|com\.br|com\.mx)$/;
-const shopPath = /\/(product|products|goods|shop|item|order|orders|cart|basket|checkout|reserve|reservation|booking)(\/|\.|$|\?)/i;
+const shopPath = /\/(product|products|goods|shop|item|order|orders|cart|basket|checkouts?|reserve|reservation|booking)(\/|\.|$|\?)/i;
 const readPath = /\/(news|article|articles|blog|board|community|wiki|press)(\/|\.|$|\?)/i;
 const buying = /구매|구입|주문|결제|쇼핑|가격|최저가|할인|추천|예약|購入|通販|予約|注文|kaufen|bestellen|buchen|acheter|commander|réserver|comprar|reservar|숙소|펜션|호텔|항공권|티켓|\b(buy|purchase|order|price|prices|shop|shopping|deal|cheapest|checkout|book|booking|reserve|reservation|hotel|ticket|tickets|best)\b/i;
 const strict = /구매|구입|쇼핑|사고 싶|살 만한|購入|通販|kaufen|acheter|comprar|\b(?:buy|buying|purchase|shop|shops|shopping|online stores?)\b/i;
@@ -31,6 +31,12 @@ const facts = {
   store_closed: [false, "Only closed filings. Every seller filing for this store address is closed or suspended. A store that filed again under a new business looks like this too.", "닫힌 신고만 있음. 이 상점 주소로 낸 신고가 모두 폐업, 말소 또는 휴업 상태입니다. 사업자를 바꾸고 신고를 새로 낸 곳도 이렇게 나옵니다.", true],
   seller_filed: [false, "Filed. The seller number shown on the page has an open Korean seller filing. A copied number looks like this too.", "신고 있음. 화면에 적힌 판매자 번호가 정상영업으로 신고되어 있습니다. 번호를 베껴 적은 곳도 이렇게 나옵니다.", true],
   seller_closed: [true, "Only closed filings. Every Korean filing under the seller number shown on the page is closed or suspended.", "닫힌 신고만 있음. 화면에 적힌 판매자 번호의 신고가 모두 폐업, 말소 또는 휴업 상태입니다."]
+};
+// The report lists were read, but how old the address is stays open. A note for the agent only, never a reason to pause.
+// Servers before 2026-12-26 do not send registration_check, and then nothing is added.
+const undated = {
+  failed: ["No report found, but the registration date could not be checked, so it is not known whether the address is new.", "신고 기록 없음. 등록일은 확인하지 못했습니다. 새 주소인지 알 수 없습니다."],
+  not_available: ["No report found, but no registration date is available for this address, so it is not known whether it is new.", "신고 기록 없음. 등록일을 알 수 없는 주소라 새 주소인지 알 수 없습니다."]
 };
 const siteOf = host => host.split(".").slice(/\.(?:co|com|or|ne|net|org)\.[a-z]{2}$/.test(host) ? -3 : -2).join(".");
 const hostOf = value => { try { return new URL(value).hostname.toLowerCase(); } catch { return ""; } };
@@ -105,10 +111,11 @@ export function createShopCheck({ fetcher = fetch, service = "https://aiddit-sho
         if (!res.ok) throw Error("status " + res.status);
         const data = await res.json();
         if (typeof data?.code !== "string" || !/^[a-z_]{3,30}$/.test(data.code)) throw Error("answer");
-        const [ask, en, ko, info = false] = Object.hasOwn(facts, data.code) ? facts[data.code] : [false];
+        const open = data.code === "no_report" && Object.hasOwn(undated, data.registration_check) ? undated[data.registration_check] : null;
+        const [ask, en, ko, info = false] = open ? [false, ...open, true] : Object.hasOwn(facts, data.code) ? facts[data.code] : [false];
         const day = data.code === "new_domain" && /^20\d\d-\d\d-\d\d$/.test(data.registered_on) ? data.registered_on : "";
         const id = typeof data.check_id === "string" && /^[\w-]{8,420}\.[\w-]{22}$/.test(data.check_id) ? data.check_id : "";
-        const fresh = { key, id, ask, info, en: en + (day && " Registered on " + day + "."), ko: ko + (day && " 등록일은 " + day + "입니다."), until: now() + (["unavailable", "unreachable"].includes(data.code) ? minutes : hours) };
+        const fresh = { key, id, ask, info, en: en + (day && " Registered on " + day + "."), ko: ko + (day && " 등록일은 " + day + "입니다."), until: now() + (["unavailable", "unreachable"].includes(data.code) || data.registration_check === "failed" ? minutes : hours) };
         keep(seen, key, fresh);
         log(nameOf(key) + ": " + data.code);
         return fresh;

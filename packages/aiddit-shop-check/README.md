@@ -63,7 +63,7 @@ It does not say whether a shop is safe or a fraud. A new honest shop is also "ne
 - Payment and order pages are recognised by their address and wording in Korean, English, Japanese, German, French and Spanish. Some will be missed, and a few ordinary pages may be taken for one.
 - When a marketplace order page does not name the seller, it counts for a seller only if your agent opened just one there. Otherwise nothing is recorded.
 - The line under an answer may not be kept in the web chat history.
-- Some country domains do not publish registration dates. For those, only the report lists are checked.
+- Some country domains do not publish registration dates, and sometimes a registry does not answer. From 0.4.2 the note says when the date is not known. That alone never pauses the agent.
 - A shop named without a link cannot be checked.
 - Some models search inside themselves (OpenAI's hosted web search, Codex). OpenClaw does not show those results to plugins, so the finding step is skipped, while the answer and opening steps still run. To cover finding too, choose a search provider in OpenClaw, for example `tools.web.search.provider: "parallel-free"`.
 - A shop reached by clicking inside an open page is checked when the agent reads that page, not before the click.
