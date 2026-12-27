@@ -7,8 +7,10 @@ One Ruby file, no gems, no key, no account. We, the AIddit team, make both this 
 ## Set up
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/code-whiterabbit/aiddit-oss/main/adapters/portage/aiddit-check.rb -o ~/.portage/aiddit-check.rb
+curl -fsSL https://raw.githubusercontent.com/code-whiterabbit/aiddit-oss/302122020a76b159c03a78cf4a99724208e3ae9f/adapters/portage/aiddit-check.rb -o ~/.portage/aiddit-check.rb
 ```
+
+The URL is pinned to the commit Portage tested and links to for [v0.28.0](https://github.com/tomtom87/Portage/blob/v0.28.0/docs/api/cli-json.md#community-checks), so you run the exact file you read instead of whatever is on `main` today. When a new version is tested, the pin moves to its commit.
 
 Read the file, then add it to `~/.portage/config.json`. Use the full path, because `~` is not expanded there.
 
